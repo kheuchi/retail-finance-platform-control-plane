@@ -1,0 +1,20 @@
+---
+import Base from "../../layouts/Base.astro";
+import Market from "../../components/landscape/Market.svelte";
+import "../../styles/landscape.css";
+import "../../styles/market.css";
+import { MARKET, CRIT } from "../../data/market";
+import { C } from "../../data/landscape";
+import { validateMarket } from "../../data/validate";
+
+validateMarket(MARKET);
+---
+<Base title="Big Data and AI Market Landscape" page="market"
+  description="The whole big data and AI market by layer, from cloud and data platforms to models and agents, each vendor with a scorecard."
+  footer="Scores are our opinion from public information, not a benchmark. Logos: Simple Icons (CC0); other products shown as text badges. Logos and names are trademarks of their owners.">
+  <Fragment slot="header">
+    <h1>Big Data and AI Market Landscape</h1>
+    <p class="sub">The whole market, not just this platform: every layer from cloud to agents, the main vendors in each, and a scorecard for each vendor on six criteria (1 to 5). Pick a lens to colour the tiles by one criterion; pick a tile to open its scorecard. A green or blue dot marks what this platform uses.</p>
+  </Fragment>
+  <Market client:load {MARKET} {CRIT} {C} />
+</Base>

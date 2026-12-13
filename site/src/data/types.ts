@@ -101,3 +101,9 @@ export interface View {
   bands?: Band[];
   rows?: [layer: string, color: string, rows: [q: string, how: string, ind: string, st: string][]][];
 }
+
+/* Market landscape: the whole big data and AI market by layer, each vendor with a 1-5 scorecard.
+   s = [capability, maturity, ecosystem, openness, cost, EU readiness]; us = where this platform uses it. */
+export type Scores = [cap: number, mat: number, eco: number, open: number, cost: number, eu: number];
+export interface Vendor { n: string; ic: string; c: string; s: Scores; d: string; us?: "built" | "target" }
+export interface MBand { id: string; h: string; sm: string; c: string; trend: string; g: [group: string, vendors: Vendor[]][] }

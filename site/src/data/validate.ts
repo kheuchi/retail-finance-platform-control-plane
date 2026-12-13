@@ -1,7 +1,7 @@
 /* Build-time checks on the links inside the content. Types catch a wrong shape; these catch a wrong id:
    an arrow to a box that does not exist, a story step lighting up a missing box or arrow, a plain-words text
    for a box no diagram has, a tool category without a pick. Any problem fails the build. */
-import type { Arch, ArchKey, Block, Cat, Dia, Kid, KidBox, Step } from "./types";
+import type { Arch, ArchKey, Block, Cat, Dia, Kid, KidBox, MBand, Step } from "./types";
 import { ICONS, BADGES } from "../lib/icons";
 
 const known = (k: string) => !k || k in ICONS || k in BADGES;
@@ -65,4 +65,21 @@ export function validateTools(CATS: Cat[]) {
     }
   }
   if (errs.length) throw new Error("Tool scorecard has problems:\n  " + errs.join("\n  "));
+}
+
+/** Market landscape: every icon known, every score a whole number from 1 to 5, no duplicate names in a category. */
+export function validateMarket(M: MBand[]) {
+  const errs: string[] = [], ids = new Set<string>();
+  for (const b of M) {
+    if (ids.has(b.id)) errs.push(`market: duplicate layer id "${b.id}"`); ids.add(b.id);
+    for (const [g, vs] of b.g) {
+      if (vs.length < 2) errs.push(`market ${b.id}/${g}: fewer than 2 vendors`);
+      if (new Set(vs.map(v => v.n)).size !== vs.length) errs.push(`market ${b.id}/${g}: duplicate vendor`);
+      for (const v of vs) {
+        if (!known(v.ic)) errs.push(`market ${b.id}/${g}: ${v.n} has unknown icon "${v.ic}"`);
+        if (v.s.length !== 6 || v.s.some(x => !Number.isInteger(x) || x < 1 || x > 5)) errs.push(`market ${b.id}/${g}: ${v.n} scores must be six whole numbers 1-5`);
+      }
+    }
+  }
+  if (errs.length) throw new Error("Market content checks failed:\n" + errs.join("\n"));
 }

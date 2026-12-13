@@ -4,11 +4,12 @@ import "../styles/site.css";
 import { url } from "../lib/url";
 import Search from "../components/Search.svelte";
 
-interface Props { title: string; description: string; page: "home" | "landscape" | "tools" | "architecture"; footer: string; narrow?: boolean }
+interface Props { title: string; description: string; page: "home" | "landscape" | "market" | "tools" | "architecture"; footer: string; narrow?: boolean }
 const { title, description, page, footer, narrow = false } = Astro.props;
 const links: [Props["page"], string, string][] = [
   ["home", "Home", url("index.html")],
-  ["landscape", "Landscape", url("landscape/platform-landscape.html")],
+  ["landscape", "Platform landscape", url("landscape/platform-landscape.html")],
+  ["market", "Market landscape", url("landscape/market-landscape.html")],
   ["tools", "Tools", url("landscape/tools.html")],
   ["architecture", "Architecture", url("architecture/architecture.html")],
 ];

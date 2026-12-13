@@ -5,6 +5,7 @@ import { target } from "../data/architecture/target";
 import { KID, KIDBOX } from "../data/architecture/simple";
 import { VIEWS } from "../data/landscape";
 import { CATS } from "../data/tools";
+import { MARKET } from "../data/market";
 import type { Arch, ArchKey, Block, SecKey } from "../data/types";
 import { url } from "./url";
 
@@ -62,12 +63,14 @@ export function buildIndex(): Hit[] {
     });
   }
   for (const [v, view] of Object.entries(VIEWS)) {
-    const h = `${url("landscape/platform-landscape.html")}#${v}`, where = `Landscape · ${VIEW_NAMES[v] ?? v}`;
+    const h = `${url("landscape/platform-landscape.html")}#${v}`, where = `Platform landscape · ${VIEW_NAMES[v] ?? v}`;
     for (const band of view.bands ?? []) for (const [group, tiles] of band.g) for (const tile of tiles)
       out.push({ t: tile.n, p: `${where} · ${band.h} · ${group}`, x: clean(`${tile.c} · ${tile.d}`), h });
     for (const [layer, , rows] of view.rows ?? [])
       out.push({ t: layer, p: where, x: clean(rows.flat().join(" · ")), h });
   }
+  for (const b of MARKET) for (const [g, vs] of b.g) for (const v of vs)
+    out.push({ t: v.n, p: `Market landscape · ${b.h} · ${g}`, x: clean(`${v.c} · ${v.d}`), h: `${url("landscape/market-landscape.html")}#${b.id}` });
   for (const c of CATS)
     out.push({ t: c.n, p: `Tools · ${c.st === "built" ? "As built" : "Target"}`, x: clean([c.kid, ...c.t.flatMap(t => [t.n, t.why])].join(" · ")), h: `${url("landscape/tools.html")}#${c.id}`, k: c.t.map(t => t.n).join(" · ") });
   return out;

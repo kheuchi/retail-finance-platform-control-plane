@@ -23,7 +23,7 @@
 </script>
 
 <header class="top"><div class="wrap">
-  <h1>Retail Finance Platform Landscape</h1>
+  <h1>Platform Landscape</h1>
   <p class="sub">{v.sub}</p>
 </div></header>
 
