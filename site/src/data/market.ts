@@ -52,9 +52,21 @@ export const MARKET: MBand[] = [
     V("Airbyte", "airbyte", "open-source connectors", [4, 4, 4, 5, 4, 4], "Self-host or cloud; many community connectors of uneven quality."),
     V("Informatica", "informatica", "enterprise integration + MDM", [5, 5, 4, 1, 2, 4], "Deep integration, quality and master data; heavy and expensive. Part of Salesforce since 2025."),
     V("Qlik Replicate · Talend", "qlik", "CDC from SAP and databases", [4, 5, 3, 2, 3, 4], "Strong change data capture, including from SAP; Talend for integration jobs."),
-    V("AWS Glue · Azure Data Factory", "glue", "the clouds' own ETL", [4, 5, 4, 2, 4, 5], "Cheap and native to one cloud; less portable, fewer connectors than specialists."),
+    V("Databricks Auto Loader", "databricks", "new files into Delta", [3, 5, 4, 2, 5, 4], "Picks up only the new files in cloud storage and tracks the schema. Files only: no SaaS or database connectors. Loads this platform's Bronze.", "built"),
+    V("Lakeflow Connect", "lakeflow", "Databricks' managed connectors", [4, 3, 3, 2, 4, 4], "Loads SaaS apps and databases (with CDC) straight into Unity Catalog tables; nothing extra to host. Fewer connectors than Fivetran."),
+    V("Snowflake Openflow", "snowflake", "Snowflake's managed ingestion", [4, 3, 3, 3, 3, 4], "Built on Apache NiFi; structured and unstructured sources into Snowflake. Recent."),
+    V("AWS DMS · AppFlow", "dms", "AWS database CDC and SaaS loads", [3, 5, 3, 2, 4, 5], "DMS copies and follows databases; AppFlow pulls from SaaS apps, SAP included. Basic transformations only."),
+    V("Azure Data Factory", "adf", "Microsoft's pipelines", [4, 5, 4, 2, 4, 5], "Many connectors, including SAP CDC, with low-code pipelines; also inside Fabric."),
+    V("Google Datastream", "datastream", "Google's serverless CDC", [3, 4, 3, 2, 4, 4], "Follows databases into BigQuery or Cloud Storage; BigQuery Data Transfer Service covers SaaS and scheduled loads."),
+    V("Apache NiFi", "nifi", "open-source data flows", [4, 5, 3, 5, 4, 5], "Visual routing from almost any source, with provenance; you run the cluster."),
     V("Debezium", "debezium", "open-source CDC on Kafka", [4, 4, 4, 5, 5, 5], "Streams database changes into Kafka; you run and monitor it."),
     V("SAP Business Data Cloud", "sap", "SAP data with its meaning", [4, 3, 3, 2, 2, 4], "SAP's way to share S/4HANA data with business semantics; partnership with Databricks.", "target")]],
+  ["Managed Spark and batch processing", [
+    V("Google Managed Spark (Dataproc)", "dataproc", "Spark on Google Cloud", [4, 5, 3, 4, 4, 4], "Managed Service for Apache Spark, formerly Dataproc: clusters or serverless. Processes data once it has landed; it is not an ingestion tool."),
+    V("Google Dataflow", "dataflow", "serverless Apache Beam", [5, 5, 3, 3, 3, 4], "One model for batch and streaming, autoscaled; also used to load files and events into BigQuery."),
+    V("Amazon EMR", "emr", "Spark on AWS", [4, 5, 4, 4, 4, 5], "Spark, Flink, Trino and Hive on clusters, Kubernetes or serverless; more tuning than Databricks."),
+    V("AWS Glue", "glue", "serverless Spark ETL", [4, 5, 4, 3, 4, 5], "Spark jobs, crawlers and the AWS data catalog; simple to start, less control than EMR."),
+    V("Databricks job clusters", "databricks", "Spark for each job", [5, 5, 5, 3, 3, 4], "A cluster starts for the job and stops after it, or serverless. Runs this platform's Bronze, Silver and Gold.", "built")]],
   ["Streaming", [
     V("Apache Kafka", "apachekafka", "the event backbone", [5, 5, 5, 5, 4, 5], "The standard log for events between systems; powerful but needs care to run.", "target"),
     V("Confluent", "confluent", "managed Kafka + Flink", [5, 5, 5, 3, 2, 4], "Kafka by its creators, with schema registry, connectors and Flink; IBM agreed to buy it (Dec 2025)."),
@@ -65,7 +77,7 @@ export const MARKET: MBand[] = [
   ["Transform and orchestrate", [
     V("dbt", "dbt", "SQL models, tests, docs", [4, 5, 5, 4, 4, 4], "The industry default for SQL transformations; the open-source core plus a paid cloud."),
     V("SQLMesh", "sqlmesh", "dbt-like, smarter plans", [4, 3, 2, 5, 5, 4], "Virtual environments and change plans; a much smaller community."),
-    V("Lakeflow", "lakeflow", "Databricks pipelines", [4, 4, 3, 3, 4, 4], "Declarative pipelines with built-in quality rules, connectors and jobs inside Databricks."),
+    V("Lakeflow", "lakeflow", "Databricks pipelines", [4, 4, 3, 3, 4, 4], "Declarative pipelines with built-in quality rules inside Databricks; Lakeflow Connect does the ingestion."),
     V("Apache Airflow", "apacheairflow", "the standard scheduler", [5, 5, 5, 5, 4, 5], "Pipelines across any system; managed by Astronomer, AWS and Google, or self-run."),
     V("Dagster", "dagster", "asset-based orchestration", [4, 4, 3, 4, 4, 4], "Thinks in data assets; very good developer experience."),
     V("Databricks Jobs", "databricks", "scheduler inside the platform", [3, 4, 4, 2, 5, 4], "Enough for chains of Databricks jobs; nothing extra to host.", "built")]],
@@ -75,7 +87,7 @@ export const MARKET: MBand[] = [
   ["Catalog and governance", [
     V("Unity Catalog", "uc", "tables, models, functions, agents", [5, 4, 4, 4, 4, 4], "Grants, lineage and audit across data and AI; open-sourced in 2024, richest inside Databricks.", "built"),
     V("Microsoft Purview", "purview", "governance for Microsoft estates", [4, 4, 4, 2, 3, 5], "Data map, classification and compliance across Azure, Fabric and Microsoft 365."),
-    V("Google Dataplex", "dataplex", "Google's catalog", [4, 4, 3, 2, 4, 4], "Catalog, lineage and quality for BigQuery and Google Cloud Storage."),
+    V("Google Knowledge Catalog (Dataplex)", "dataplex", "Google's catalog", [4, 4, 3, 2, 4, 4], "Catalog, lineage and quality for BigQuery and Google Cloud Storage."),
     V("Collibra", "collibra", "enterprise data governance", [5, 5, 4, 2, 2, 4], "Business glossary, stewardship workflows, policies; heavy and costly. Belgian origin."),
     V("Alation · Atlan", "atlan", "data catalogs", [4, 4, 3, 2, 3, 4], "Search and documentation for data, with active metadata and lineage.")]],
   ["Data quality", [
