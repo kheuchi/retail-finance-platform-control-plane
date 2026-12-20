@@ -3,7 +3,7 @@
      still needed when RAG and GraphRAG can search huge amounts of text. Question picker, the kinds of store,
      a three-way comparison, where RAG sits, Q&A. */
   import Icon from "../Icon.svelte";
-  import { DBTYPES, COMPARE, QUESTIONS, DBQA } from "../../data/databases";
+  import { DBTYPES, COMPARE, QUESTIONS, DBQA, TERMS, TERMS_HEAD, TERMS_NOTES } from "../../data/databases";
 
   let { C }: { C: Record<string, string> } = $props();
 
@@ -60,6 +60,20 @@
       <div style="--c:var(--base)"><b>Storage</b>files, object storage, data lake</div>
     </div>
     <p class="hint">Text questions go left, fact and number questions go right. Most real assistants use both.</p>
+  </section>
+
+  <section>
+    <h2>Words that get mixed up: OLTP, OLAP, warehouse, ClickHouse, lake, lakehouse</h2>
+    <p class="hint"><b>OLTP</b> (online transaction processing) = many small writes and reads of single records, now. <b>OLAP</b> (online analytical processing) = few big reads that add up millions of rows.</p>
+    <div class="tw">
+      <table class="t terms">
+        <thead><tr>{#each TERMS_HEAD as h}<th>{h}</th>{/each}</tr></thead>
+        <tbody>{#each TERMS as r}<tr>{#each r as c, i}<td class={i === 0 ? "rh" : ""}>{c}</td>{/each}</tr>{/each}</tbody>
+      </table>
+    </div>
+    <div class="notes">
+      {#each TERMS_NOTES as [t, d]}<div><b>{t}</b>{d}</div>{/each}
+    </div>
   </section>
 
   <section>

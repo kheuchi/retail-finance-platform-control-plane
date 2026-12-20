@@ -84,3 +84,8 @@ span.cell { cursor: default }
 .stack .split { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: none; border: 0; padding: 0 }
 .t td.rh { width: 22% }
 @media (max-width: 760px) { .ans, .stack .split { grid-template-columns: 1fr } }
+.t.terms td { vertical-align: top }
+.t.terms td.rh { width: auto; white-space: nowrap }
+.notes { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 8px; margin-top: 10px }
+.notes div { background: var(--paper); border: 1px solid var(--line); border-left: 4px solid var(--data); border-radius: 6px; padding: 7px 10px; font-size: 13px }
+.notes b { display: block; font: 700 13px var(--f-display); color: var(--data); margin-bottom: 2px }

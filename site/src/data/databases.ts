@@ -6,14 +6,14 @@ export interface DbType { id: string; n: string; ic: string; c: string; kid: str
 export interface DbQuestion { q: string; who: string; best: string; why: string; rag: Verdict; ragWhy: string; graph: Verdict; graphWhy: string }
 
 export const DBTYPES: DbType[] = [
-  { id: "oltp", n: "Relational (transactions)", ic: "postgres", c: "people",
+  { id: "oltp", n: "Relational OLTP (transactions)", ic: "postgres", c: "people",
     kid: "A bank's ledger: writes one payment at a time, never loses one, never counts one twice.",
     shape: "Tables of rows with fixed columns; changes happen in transactions (all or nothing), with rules such as 'balance ≥ 0'",
     good: "Recording and changing business facts safely while thousands of people do the same: payments, orders, bookings, stock",
     bad: "Scanning years of history for big reports (it would slow everyone down)",
     ex: "PostgreSQL · Oracle · SQL Server · MySQL · SAP HANA",
     vs: "No. RAG and GraphRAG only read. They cannot move money from A to B and guarantee it happened exactly once." },
-  { id: "olap", n: "Warehouse / lakehouse (analytics)", ic: "databricks", c: "data",
+  { id: "olap", n: "OLAP: warehouse, lakehouse, ClickHouse", ic: "databricks", c: "data",
     kid: "The accountant's archive: every receipt kept, so 'total sales by country by month' is added up exactly.",
     shape: "Columns stored together and compressed (warehouse), or open files in cheap storage with tables on top (lake, lakehouse)",
     good: "Exact answers over all the history: sums, averages, joins, trends, training ML models",
@@ -146,4 +146,22 @@ export const DBQA: [q: string, a: string][] = [
    "The LLM does not fetch the numbers by similarity: it writes or picks a query (text-to-SQL, or a tool / function call) and the database computes the answer. The LLM is the interface, the database is the engine. RAG is added for the text that explains the numbers."],
   ["Will better models make databases unnecessary?",
    "Unlikely. Longer context and cheaper tokens help with small data sets. But exact results, safe writes by many users at once, millisecond speed, permissions and low cost per question are what databases are built for. The trend is the other way: vector search is being added inside existing databases (PostgreSQL, Oracle, MongoDB, Elasticsearch)."],
+];
+
+/* "Words that get mixed up": OLTP, OLAP, warehouse, real-time OLAP, lake, lakehouse. */
+export const TERMS_HEAD = ["", "Job", "Stores data as", "Where the data lives", "Typical question", "Examples"];
+export const TERMS: [n: string, job: string, store: string, where: string, q: string, ex: string][] = [
+  ["Relational OLTP", "OLTP: many small writes, now", "Rows (one record together)", "Inside the database", "\"Save this order\"", "PostgreSQL · Oracle · MySQL"],
+  ["Data warehouse", "OLAP: big reads over history", "Columns, compressed", "Inside the vendor's service, in its own format", "\"Sales by country, last 3 years\"", "Snowflake · BigQuery · Redshift"],
+  ["Real-time OLAP", "OLAP, in under a second, on fresh data", "Columns, compressed, heavily indexed", "Inside the database (often self-run)", "\"Errors per minute, live dashboard for 10,000 users\"", "ClickHouse · Druid · Pinot · StarRocks"],
+  ["Data lake", "Keep everything, cheaply", "Files (Parquet, CSV, JSON, images)", "Your own object storage (S3, ADLS, GCS)", "\"Keep all raw data, decide later\"", "S3 + Spark · Hadoop (older)"],
+  ["Lakehouse", "OLAP + ML on the lake's files", "Columns in open files (Parquet) + a table format", "Your own object storage, readable by many engines", "\"Sales by country\" and \"train a model\" on one copy", "Databricks (Delta) · Iceberg + Trino, Snowflake, BigQuery"],
+];
+export const TERMS_NOTES: [t: string, d: string][] = [
+  ["Relational ≠ OLTP", "Relational is the shape (tables, SQL). OLTP and OLAP are the job. Most OLTP databases are relational, but warehouses are relational too, and some OLTP databases are not (DynamoDB, MongoDB)."],
+  ["OLAP is the job, not a product", "A warehouse, ClickHouse and a lakehouse all do OLAP: they read many rows to add them up. They differ in where the data lives and how fast and fresh the answers are."],
+  ["Why columns for OLAP", "To total one column over a billion rows, a column store reads only that column. A row store would read every field of every row: far slower."],
+  ["ClickHouse vs a warehouse", "Same family. ClickHouse is tuned for sub-second answers on data arriving every second (logs, events, user-facing dashboards); a warehouse is tuned for modelled business data, many teams and heavy SQL."],
+  ["Lake vs lakehouse", "A lake is just files: no transactions, no schema checks, easily a 'data swamp'. A table format (Delta, Iceberg) adds transactions, schemas, history and grants on top: that makes it a lakehouse."],
+  ["The lines are blurring", "Warehouses now read Iceberg files in your storage, and lakehouses offer warehouse-speed SQL. The real question is: who owns the storage and the format, you or the vendor?"],
 ];
