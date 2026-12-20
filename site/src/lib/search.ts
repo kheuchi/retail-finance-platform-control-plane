@@ -6,6 +6,7 @@ import { KID, KIDBOX } from "../data/architecture/simple";
 import { VIEWS } from "../data/landscape";
 import { CATS } from "../data/tools";
 import { MARKET } from "../data/market";
+import { DBTYPES, DBQA } from "../data/databases";
 import type { Arch, ArchKey, Block, SecKey } from "../data/types";
 import { url } from "./url";
 
@@ -71,6 +72,9 @@ export function buildIndex(): Hit[] {
   }
   for (const b of MARKET) for (const [g, vs] of b.g) for (const v of vs)
     out.push({ t: v.n, p: `Market landscape · ${b.h} · ${g}`, x: clean(`${v.c} · ${v.d}`), h: `${url("landscape/market-landscape.html")}#${b.id}` });
+  const dbh = `${url("landscape/market-landscape.html")}#databases`;
+  for (const d of DBTYPES) out.push({ t: d.n, p: "Market landscape · Database types", x: clean(`${d.kid} · ${d.good} · ${d.bad} · ${d.ex}`), h: dbh });
+  for (const [q, ans] of DBQA) out.push({ t: q, p: "Market landscape · Database types · Q&A", x: clean(ans), h: dbh });
   for (const c of CATS)
     out.push({ t: c.n, p: `Tools · ${c.st === "built" ? "As built" : "Target"}`, x: clean([c.kid, ...c.t.flatMap(t => [t.n, t.why])].join(" · ")), h: `${url("landscape/tools.html")}#${c.id}`, k: c.t.map(t => t.n).join(" · ") });
   return out;

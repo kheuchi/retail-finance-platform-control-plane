@@ -3,6 +3,7 @@
      Pick a lens to colour the tiles by one criterion; pick a tile to open its scorecard. The layer is in the URL hash. */
   import { onMount } from "svelte";
   import Icon from "../Icon.svelte";
+  import DbTypes from "./DbTypes.svelte";
   import type { MBand, Vendor } from "../../data/types";
 
   let { MARKET, CRIT, C }: { MARKET: MBand[]; CRIT: [string, string, string][]; C: Record<string, string> } = $props();
@@ -13,6 +14,7 @@
   let lens = $state(-1);                       // -1 = overall, else index into CRIT
   let only = $state(false);                    // only what this platform uses
   let band = $state("all");
+  let sub = $state<"vendors" | "databases">("vendors");   // sub-tab; #databases in the URL
   let cur = $state<{ v: Vendor; b: MBand; g: string }>({ v: MARKET[0].g[0][1][0], b: MARKET[0], g: MARKET[0].g[0][0] });
 
   const score = (v: Vendor) => (lens < 0 ? avg(v) : v.s[lens]);
@@ -28,12 +30,19 @@
   })));
 
   function pick(v: Vendor, b: MBand, g: string) { cur = { v, b, g }; if (matchMedia("(max-width: 1000px)").matches) document.getElementById("card")?.scrollIntoView({ behavior: "smooth" }); }
+  function setSub(k: typeof sub) { sub = k; try { history.replaceState(null, "", k === "databases" ? "#databases" : location.pathname); } catch { /* sandboxed */ } window.scrollTo(0, 0); }
   function setBand(id: string) { band = id; try { history.replaceState(null, "", id === "all" ? location.pathname : "#" + id); } catch { /* sandboxed */ } }
-  function fromHash() { const h = location.hash.slice(1); band = MARKET.some(b => b.id === h) ? h : "all"; }
+  function fromHash() { const h = location.hash.slice(1); sub = h === "databases" ? "databases" : "vendors"; band = MARKET.some(b => b.id === h) ? h : "all"; }
   onMount(() => { fromHash(); window.addEventListener("hashchange", fromHash); return () => window.removeEventListener("hashchange", fromHash); });
 </script>
 
 <div class="bar"><div class="wrap">
+  <div class="row" role="tablist" aria-label="Market landscape view">
+    <span class="lbl">View</span>
+    <button class="tab view" role="tab" aria-selected={sub === "vendors"} onclick={() => setSub("vendors")}>Vendors and scorecards</button>
+    <button class="tab view" role="tab" aria-selected={sub === "databases"} onclick={() => setSub("databases")}>Database types: why not just RAG?</button>
+  </div>
+  {#if sub === "vendors"}
   <div class="row" role="group" aria-label="Layer">
     <span class="lbl">Layer</span>
     <button class="tab" aria-pressed={band === "all"} onclick={() => setBand("all")}>All</button>
@@ -51,7 +60,12 @@
     <span><span class="dot s-built"></span>used in this platform</span>
     <span><span class="dot s-target"></span>in the enterprise target</span>
   </div>
+  {/if}
 </div></div>
+
+{#if sub === "databases"}
+  <DbTypes {C} />
+{:else}
 
 <main><div class="wrap mk">
   <div class="bands">
@@ -120,3 +134,4 @@
   </div>
   <p class="note">Scores are our opinion from public information, from 1 to 5, as a starting point for a shortlist: not a benchmark, not a market ranking, and not advice to buy. Check the vendor before deciding; ownership, prices and EU options change often. For the scores that matter to this project (fit with our cloud, budget and rules), see the <a href="tools.html">Tool Scorecard</a>.</p>
 </section>
+{/if}
